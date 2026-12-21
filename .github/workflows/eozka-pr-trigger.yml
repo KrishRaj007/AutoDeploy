@@ -1,0 +1,17 @@
+name: eOzka PR Trigger
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Signal PR event for eOzka Bot
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: echo "PR $PR_NUMBER ready for eOzka Bot"
