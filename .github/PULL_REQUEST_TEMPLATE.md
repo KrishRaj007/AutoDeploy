@@ -1,22 +1,31 @@
 ## Summary of Changes
 
-Describe what this PR does and why. Keep each PR focused on a single issue.
+Describe what this PR implements and why. Keep each PR focused on a single atomic issue.
 
 **Linked Issue:** Closes #
 
-## Architecture / Flow (if applicable)
+## Architecture Flow
 
-<!-- Optional: add a Mermaid diagram if changing state transitions or module interactions -->
+```mermaid
+flowchart LR
+    Trigger["Caller / Trigger"] --> Component["Modified Component"]
+    Component --> Verification["Tests & Audit"]
+```
+
+## Technical Implementation
+
+- ...
+- ...
 
 ## Verification & Testing
 
-- [ ] Unit tests added/updated and passing
-- [ ] Integration / E2E tests verified (if applicable)
+- [ ] Unit tests added/updated and passing (`go test ./...` / `npm test`)
+- [ ] Dual-DB / E2E integration tests verified (if applicable)
 - [ ] Documentation updated (`docs/` or `README.md`)
 
 ## Open-Source & DCO Checklist
 
-- [ ] All commits are signed off with DCO (`git commit -s` -> `Signed-off-by: Name <email>`)
+- [ ] All commits signed off with DCO (`git commit -s` -> `Signed-off-by: Name <email>`)
 - [ ] PR title follows Conventional Commits (`feat(...)`, `fix(...)`, `docs(...)`, `chore(...)`, `ci(...)`, `security(...)`)
 - [ ] Branch name uses clean prefix (`feat/`, `docs/`, `chore/`, `ci/`, `security/`, `fix/`)
 - [ ] No real secrets, credentials, or private server IPs included

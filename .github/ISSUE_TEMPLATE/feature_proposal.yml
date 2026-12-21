@@ -1,16 +1,16 @@
 name: Feature Proposal
 description: Propose a new capability, module enhancement, or PDD-aligned task
 title: "feat(<scope>): <short description>"
-labels: ["type:feature", "dco-required"]
+labels: ["type:feature", "status:ready", "dco-required"]
 body:
   - type: markdown
     attributes:
       value: |
-        Keep each issue scoped to **1 atomic deliverable = 1 PR**. Check `docs/product/NON_GOALS.md` and `docs/product/PDD.md` before proposing.
+        Keep each issue scoped to **1 atomic deliverable = 1 PR**. Check `docs/product/NON_GOALS.md` before proposing.
   - type: dropdown
     id: phase
     attributes:
-      label: Target Phase
+      label: Target Phase & Milestone
       options:
         - "Phase 0: Project Foundation & Architecture"
         - "Phase 1: Core Deployment Engine"
@@ -22,31 +22,65 @@ body:
         - "Phase 7: Observability, Ecosystem & Maturity"
     validations:
       required: true
-  - type: textarea
-    id: summary
+  - type: input
+    id: component
     attributes:
-      label: Summary & Context
-      description: What problem does this solve, and how does it fit AutoDeploy's architecture?
+      label: Target Component / Package Path
+      description: Exact Go package, UI path, or doc file affected.
+      placeholder: "internal/deployer/runner.go"
+    validations:
+      required: true
+  - type: dropdown
+    id: estimate
+    attributes:
+      label: Estimate (Story Points)
+      options:
+        - "1 Story Point"
+        - "2 Story Points"
+        - "3 Story Points"
+        - "5 Story Points"
+        - "8 Story Points"
     validations:
       required: true
   - type: textarea
     id: flow
     attributes:
-      label: Architecture / Data Flow (Optional Mermaid Graph)
-      description: Add a Mermaid diagram if this touches multiple modules or state transitions.
-      placeholder: |
+      label: Architecture Flow (Mermaid)
+      description: Visual diagram showing caller, target component, service, and state/store interactions.
+      value: |
         ```mermaid
         flowchart LR
-            A --> B
+            Caller["Caller / Trigger"] --> Target["<target component>"]
+            Target --> Service["<domain service>"]
+            Service -->|"State & Audit"| Store["SQLite / PostgreSQL"]
         ```
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What engineering or user problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Technical Specification
+      description: Concrete implementation steps, interfaces, edge cases, and security constraints.
+      value: |
+        - ...
+        - ...
+    validations:
+      required: true
   - type: textarea
     id: acceptance
     attributes:
       label: Acceptance Criteria
-      description: Measurable checklist that defines when the paired PR is ready to merge.
+      description: Measurable checklist verifying the paired PR is ready to merge.
       value: |
-        - [ ] Implementation respects module boundaries
-        - [ ] Unit / integration tests added and passing
+        - [ ] Respects module boundaries in `docs/architecture/MODULES.md`
+        - [ ] Unit and integration tests pass
         - [ ] Documentation updated
     validations:
       required: true

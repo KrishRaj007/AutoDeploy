@@ -15,433 +15,1369 @@ flowchart TB
 ---
 
 ### 1. Add Server Groups & Tags DB Schema
-- **Issue Title:** `feat(db): add server_groups and server_tags migrations`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:db`, `priority:critical`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Add SQLite/PostgreSQL migrations for grouping servers and attaching environment/region tags (`homelab`, `prod-eu`).
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 1` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(db): add server_groups and server_tags migrations`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:db`, `priority:critical`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `5 Story Points`
+- **Component:** `internal/store/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Service["Domain Service"] --> Target["internal/store/"]
+    Target --> Engine["SQLite WAL / PostgreSQL / Backup"]
+    Engine -->|"Verified State"| Store["Persistent Volume / S3"]
+```
+
+- **Problem Statement:**
+  Add SQLite/PostgreSQL migrations for grouping servers and attaching environment/region tags (`homelab`, `prod-eu`). Without a dedicated, well-bounded implementation in `internal/store/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/store/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Dual-DB migration tests pass.
-  ```
-- **Paired PR:** Branch `feat/server-groups-schema` | Title `feat(db): add server groups and tags migrations` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/server-groups-schema` -> `main`
+- **PR Title:** `feat(db): add server groups and tags migrations`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(db): add server_groups and server_tags migrations` under `internal/store/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 2. Implement Server Grouping & Filtering API
-- **Issue Title:** `feat(infra): implement server grouping and tag filtering endpoints`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Add `/api/v1/servers` filter by group/tag/status and group assignment endpoints.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 2` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): implement server grouping and tag filtering endpoints`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Add `/api/v1/servers` filter by group/tag/status and group assignment endpoints. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] OpenAPI spec and unit tests updated.
-  ```
-- **Paired PR:** Branch `feat/server-grouping-api` | Title `feat(infra): implement server grouping and tag filtering` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/server-grouping-api` -> `main`
+- **PR Title:** `feat(infra): implement server grouping and tag filtering`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): implement server grouping and tag filtering endpoints` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 3. Implement Application-to-Server Placement Mapping
-- **Issue Title:** `feat(deployer): implement app-to-server placement and routing`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:critical`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Bind application environments to specific target servers and dispatch builds/deploys accordingly.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 3` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(deployer): implement app-to-server placement and routing`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:critical`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `5 Story Points`
+- **Component:** `internal/deployer/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Trigger["Git / API / CLI Trigger"] --> Target["internal/deployer/"]
+    Target --> Runner["Deployment Runner & Probes"]
+    Runner -->|"State & Audit"| Store["SQLite / PostgreSQL"]
+```
+
+- **Problem Statement:**
+  Bind application environments to specific target servers and dispatch builds/deploys accordingly. Without a dedicated, well-bounded implementation in `internal/deployer/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/deployer/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Rejects deploying to offline or unverified servers.
-  ```
-- **Paired PR:** Branch `feat/app-server-placement` | Title `feat(deployer): implement app-to-server placement` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/app-server-placement` -> `main`
+- **PR Title:** `feat(deployer): implement app-to-server placement`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(deployer): implement app-to-server placement and routing` under `internal/deployer/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 4. Implement Server Maintenance Mode & Drain Flag
-- **Issue Title:** `feat(infra): add server maintenance mode to pause new deploys`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `good first issue`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Allow marking servers as `maintenance` to block new deployments while keeping existing apps visible.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 4` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): add server maintenance mode to pause new deploys`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `good first issue`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `2 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Allow marking servers as `maintenance` to block new deployments while keeping existing apps visible. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] State changes recorded in `audit_events`.
-  ```
-- **Paired PR:** Branch `feat/server-maintenance-mode` | Title `feat(infra): add server maintenance mode` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/server-maintenance-mode` -> `main`
+- **PR Title:** `feat(infra): add server maintenance mode`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): add server maintenance mode to pause new deploys` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 5. Implement Server Metrics Schema & Retention
-- **Issue Title:** `feat(db): add server_metrics time-series table and pruning`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:db`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Store periodic server metrics with configurable retention pruning so DB size stays bounded.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 5` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(db): add server_metrics time-series table and pruning`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:db`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/store/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Service["Domain Service"] --> Target["internal/store/"]
+    Target --> Engine["SQLite WAL / PostgreSQL / Backup"]
+    Engine -->|"Verified State"| Store["Persistent Volume / S3"]
+```
+
+- **Problem Statement:**
+  Store periodic server metrics with configurable retention pruning so DB size stays bounded. Without a dedicated, well-bounded implementation in `internal/store/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/store/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Pruning job tested on both SQLite and PostgreSQL.
-  ```
-- **Paired PR:** Branch `feat/server-metrics-schema` | Title `feat(db): add server metrics table and retention pruning` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/server-metrics-schema` -> `main`
+- **PR Title:** `feat(db): add server metrics table and retention pruning`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(db): add server_metrics time-series table and pruning` under `internal/store/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 6. Implement CPU & RAM Metrics Collector
-- **Issue Title:** `feat(infra): collect host CPU and memory metrics over SSH/agent`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `gsoc-candidate`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Collect CPU load, total/used RAM, and swap usage with configurable polling frequency.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 6` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): collect host CPU and memory metrics over SSH/agent`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `gsoc-candidate`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Collect CPU load, total/used RAM, and swap usage with configurable polling frequency. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Low overhead verified on constrained homelab nodes.
-  ```
-- **Paired PR:** Branch `feat/metrics-cpu-ram` | Title `feat(infra): collect host CPU and memory metrics` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/metrics-cpu-ram` -> `main`
+- **PR Title:** `feat(infra): collect host CPU and memory metrics`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): collect host CPU and memory metrics over SSH/agent` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 7. Implement Disk & Network Metrics Collector
-- **Issue Title:** `feat(infra): collect host disk usage and network I/O metrics`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `gsoc-candidate`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Collect filesystem usage/inodes and network RX/TX rates per server.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 7` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): collect host disk usage and network I/O metrics`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `gsoc-candidate`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Collect filesystem usage/inodes and network RX/TX rates per server. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Surfaces low-disk warnings before BuildKit runs out of space.
-  ```
-- **Paired PR:** Branch `feat/metrics-disk-net` | Title `feat(infra): collect host disk and network metrics` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/metrics-disk-net` -> `main`
+- **PR Title:** `feat(infra): collect host disk and network metrics`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): collect host disk usage and network I/O metrics` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 8. Expose Server Metrics Query API
-- **Issue Title:** `feat(infra): add /api/v1/servers/{id}/metrics time-range endpoint`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `good first issue`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Expose time-windowed server metrics (`1h`, `24h`, `7d`) with downsampling for dashboard charts.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 8` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): add /api/v1/servers/{id}/metrics time-range endpoint`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `good first issue`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `2 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Expose time-windowed server metrics (`1h`, `24h`, `7d`) with downsampling for dashboard charts. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Respects RBAC permissions.
-  ```
-- **Paired PR:** Branch `feat/server-metrics-api` | Title `feat(infra): add server metrics query API` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/server-metrics-api` -> `main`
+- **PR Title:** `feat(infra): add server metrics query API`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): add /api/v1/servers/{id}/metrics time-range endpoint` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 9. Build Multi-Server Inventory & Tag Filter UI
-- **Issue Title:** `feat(dx): build multi-server inventory and group/tag filter UI`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Show all registered servers, group/tag filters, connectivity badges, and mapped app counts.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 9` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(dx): build multi-server inventory and group/tag filter UI`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `web/src/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Client["Dashboard / CLI / MCP"] --> Target["web/src/"]
+    Target --> API["/api/v1 Control Plane"]
+    API -->|"Typed Response"| Client
+```
+
+- **Problem Statement:**
+  Show all registered servers, group/tag filters, connectivity badges, and mapped app counts. Without a dedicated, well-bounded implementation in `web/src/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `web/src/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Highlights offline or maintenance-mode servers clearly.
-  ```
-- **Paired PR:** Branch `feat/multi-server-inventory-ui` | Title `feat(dx): build multi-server inventory UI` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/multi-server-inventory-ui` -> `main`
+- **PR Title:** `feat(dx): build multi-server inventory UI`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(dx): build multi-server inventory and group/tag filter UI` under `web/src/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 10. Build Server Detail & Resource Charts UI
-- **Issue Title:** `feat(dx): build server detail page with CPU, RAM, disk, and net charts`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Render lightweight SVG/canvas resource charts and hosted apps list on the server detail page.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 10` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(dx): build server detail page with CPU, RAM, disk, and net charts`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/api/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Client["Dashboard / CLI / MCP"] --> Target["internal/api/"]
+    Target --> API["/api/v1 Control Plane"]
+    API -->|"Typed Response"| Client
+```
+
+- **Problem Statement:**
+  Render lightweight SVG/canvas resource charts and hosted apps list on the server detail page. Without a dedicated, well-bounded implementation in `internal/api/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/api/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Accessible and responsive on mobile viewports.
-  ```
-- **Paired PR:** Branch `feat/server-metrics-charts-ui` | Title `feat(dx): build server resource charts UI` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/server-metrics-charts-ui` -> `main`
+- **PR Title:** `feat(dx): build server resource charts UI`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(dx): build server detail page with CPU, RAM, disk, and net charts` under `internal/api/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 11. Build Server Onboarding Wizard UI
-- **Issue Title:** `feat(dx): build SSH and agent server onboarding wizard UI`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:medium`, `good first issue`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Guide users through SSH key setup, host-key verification, capability probe results, or agent enrollment.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 11` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(dx): build SSH and agent server onboarding wizard UI`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:medium`, `good first issue`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `2 Story Points`
+- **Component:** `web/src/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Client["Dashboard / CLI / MCP"] --> Target["web/src/"]
+    Target --> API["/api/v1 Control Plane"]
+    API -->|"Typed Response"| Client
+```
+
+- **Problem Statement:**
+  Guide users through SSH key setup, host-key verification, capability probe results, or agent enrollment. Without a dedicated, well-bounded implementation in `web/src/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `web/src/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Displays clear diagnostics if Docker/BuildKit is missing.
-  ```
-- **Paired PR:** Branch `feat/server-onboarding-ui` | Title `feat(dx): build server onboarding wizard UI` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/server-onboarding-ui` -> `main`
+- **PR Title:** `feat(dx): build server onboarding wizard UI`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(dx): build SSH and agent server onboarding wizard UI` under `web/src/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 12. Author Lightweight Go Agent Protocol ADR
-- **Issue Title:** `docs(adr): specify optional Go agent mTLS and RPC protocol`
-- **Labels:** `type:adr`, `phase:4-multiserver`, `module:infra`, `module:security`, `priority:critical`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Record the outbound-first mTLS protocol, enrollment tokens, and framing for the optional `autodeploy-agent`.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 12` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `docs(adr): specify optional Go agent mTLS and RPC protocol`
+- **Labels:** `type:adr`, `phase:4-multiserver`, `module:infra`, `module:security`, `priority:critical`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `5 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Record the outbound-first mTLS protocol, enrollment tokens, and framing for the optional `autodeploy-agent`. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] SSH-only mode remains fully supported without the agent.
-  ```
-- **Paired PR:** Branch `docs/adr-go-agent-protocol` | Title `docs(adr): specify Go agent mTLS protocol` | `Closes #<issue>`
+  - [ ] Relative links, Mermaid diagrams, and Markdown lint pass in CI.
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `docs/adr-go-agent-protocol` -> `main`
+- **PR Title:** `docs(adr): specify Go agent mTLS protocol`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `docs(adr): specify optional Go agent mTLS and RPC protocol` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 13. Implement Agent Enrollment Token & CA Issuing
-- **Issue Title:** `feat(security): implement short-lived agent enrollment tokens and mTLS CA`
-- **Labels:** `type:security`, `phase:4-multiserver`, `module:security`, `priority:critical`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Generate single-use enrollment tokens and sign short-lived client certs for verified nodes.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 13` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(security): implement short-lived agent enrollment tokens and mTLS CA`
+- **Labels:** `type:security`, `phase:4-multiserver`, `module:security`, `priority:critical`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `5 Story Points`
+- **Component:** `internal/security/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Actor["User / Agent / Token"] --> Target["internal/security/"]
+    Target --> Guard["RBAC / Vault / Redaction"]
+    Guard -->|"Authorized & Audited"| Audit["audit_events"]
+```
+
+- **Problem Statement:**
+  Generate single-use enrollment tokens and sign short-lived client certs for verified nodes. Without a dedicated, well-bounded implementation in `internal/security/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/security/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Supports cert revocation and rotation.
-  ```
-- **Paired PR:** Branch `security/agent-mtls-ca` | Title `feat(security): add agent enrollment tokens and mTLS CA` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `security/agent-mtls-ca` -> `main`
+- **PR Title:** `feat(security): add agent enrollment tokens and mTLS CA`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(security): implement short-lived agent enrollment tokens and mTLS CA` under `internal/security/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 14. Implement Control-Plane Agent Heartbeat Hub
-- **Issue Title:** `feat(infra): implement persistent agent connection and heartbeat hub`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:critical`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Accept outbound mTLS connections from agents, track live heartbeats, and mark stale agents offline.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 14` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): implement persistent agent connection and heartbeat hub`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:critical`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `5 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Accept outbound mTLS connections from agents, track live heartbeats, and mark stale agents offline. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Handles reconnect storms cleanly with bounded goroutines.
-  ```
-- **Paired PR:** Branch `feat/agent-heartbeat-hub` | Title `feat(infra): implement agent connection and heartbeat hub` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/agent-heartbeat-hub` -> `main`
+- **PR Title:** `feat(infra): implement agent connection and heartbeat hub`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): implement persistent agent connection and heartbeat hub` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 15. Bootstrap `autodeploy-agent` Binary
-- **Issue Title:** `feat(infra): initialize cmd/autodeploy-agent binary for Linux`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:critical`, `gsoc-candidate`, `homelab`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Create `cmd/autodeploy-agent` with enrollment command, mTLS dialer, and systemd unit.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 15` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): initialize cmd/autodeploy-agent binary for Linux`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:critical`, `gsoc-candidate`, `homelab`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `5 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Create `cmd/autodeploy-agent` with enrollment command, mTLS dialer, and systemd unit. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Cross-compiles for `linux/amd64` and `linux/arm64`.
-  ```
-- **Paired PR:** Branch `feat/autodeploy-agent-init` | Title `feat(infra): initialize autodeploy-agent binary` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/autodeploy-agent-init` -> `main`
+- **PR Title:** `feat(infra): initialize autodeploy-agent binary`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): initialize cmd/autodeploy-agent binary for Linux` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 16. Implement Agent Command & File RPCs
-- **Issue Title:** `feat(infra): implement bounded command execution and file transfer in agent`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:critical`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Execute allowlisted deployment/Docker operations and stream output back over the mTLS channel.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 16` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): implement bounded command execution and file transfer in agent`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:critical`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `5 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Execute allowlisted deployment/Docker operations and stream output back over the mTLS channel. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Enforces command timeouts and cancellation.
-  ```
-- **Paired PR:** Branch `feat/agent-command-rpc` | Title `feat(infra): add command execution RPCs to agent` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/agent-command-rpc` -> `main`
+- **PR Title:** `feat(infra): add command execution RPCs to agent`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): implement bounded command execution and file transfer in agent` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 17. Implement Agent Local Metrics Reporter
-- **Issue Title:** `feat(infra): push host CPU/RAM/disk/net metrics from agent to hub`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `homelab`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Sample host metrics locally on the agent and push batched updates to the control plane.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 17` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): push host CPU/RAM/disk/net metrics from agent to hub`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `homelab`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Sample host metrics locally on the agent and push batched updates to the control plane. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Zero polling overhead when idle.
-  ```
-- **Paired PR:** Branch `feat/agent-metrics-reporter` | Title `feat(infra): push host metrics from agent` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/agent-metrics-reporter` -> `main`
+- **PR Title:** `feat(infra): push host metrics from agent`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): push host CPU/RAM/disk/net metrics from agent to hub` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 18. Implement `AgentConnector` (`ServerConnector`)
-- **Issue Title:** `feat(deployer): implement AgentConnector matching ServerConnector contract`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:critical`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Implement `ServerConnector` over the persistent agent channel so deploys work identically to SSH.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 18` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(deployer): implement AgentConnector matching ServerConnector contract`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:critical`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `5 Story Points`
+- **Component:** `internal/deployer/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Trigger["Git / API / CLI Trigger"] --> Target["internal/deployer/"]
+    Target --> Runner["Deployment Runner & Probes"]
+    Runner -->|"State & Audit"| Store["SQLite / PostgreSQL"]
+```
+
+- **Problem Statement:**
+  Implement `ServerConnector` over the persistent agent channel so deploys work identically to SSH. Without a dedicated, well-bounded implementation in `internal/deployer/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/deployer/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Passes the shared `ServerConnector` conformance test suite.
-  ```
-- **Paired PR:** Branch `feat/agent-server-connector` | Title `feat(deployer): implement AgentConnector` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/agent-server-connector` -> `main`
+- **PR Title:** `feat(deployer): implement AgentConnector`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(deployer): implement AgentConnector matching ServerConnector contract` under `internal/deployer/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 19. Implement Live Build & Container Log Streaming Backend
-- **Issue Title:** `feat(core): stream live build and container logs over WebSocket/SSE`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:core`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Multiplex live log chunks from agent/SSH to authorized WebSocket/SSE subscribers with in-flight secret redaction.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 19` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(core): stream live build and container logs over WebSocket/SSE`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:core`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/core/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Maintainer["Maintainer / Contributor"] --> Target["internal/core/"]
+    Target --> Review["CI Checks & DCO Review"]
+    Review -->|"Merged"| Main["main Branch"]
+```
+
+- **Problem Statement:**
+  Multiplex live log chunks from agent/SSH to authorized WebSocket/SSE subscribers with in-flight secret redaction. Without a dedicated, well-bounded implementation in `internal/core/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/core/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Cleans up slow/disconnected subscribers without leaking goroutines.
-  ```
-- **Paired PR:** Branch `feat/live-log-streaming-api` | Title `feat(core): implement WebSocket/SSE live log streaming` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/live-log-streaming-api` -> `main`
+- **PR Title:** `feat(core): implement WebSocket/SSE live log streaming`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(core): stream live build and container logs over WebSocket/SSE` under `internal/core/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 20. Connect Live Log Streaming to Dashboard & CLI
-- **Issue Title:** `feat(dx): add live log tailing in dashboard viewer and CLI logs -f`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Subscribe to live log streams in the React log viewer and `autodeploy logs -f`.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 20` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(dx): add live log tailing in dashboard viewer and CLI logs -f`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `web/src/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Client["Dashboard / CLI / MCP"] --> Target["web/src/"]
+    Target --> API["/api/v1 Control Plane"]
+    API -->|"Typed Response"| Client
+```
+
+- **Problem Statement:**
+  Subscribe to live log streams in the React log viewer and `autodeploy logs -f`. Without a dedicated, well-bounded implementation in `web/src/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `web/src/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Handles reconnect and backpressure cleanly.
-  ```
-- **Paired PR:** Branch `feat/live-log-ui-cli` | Title `feat(dx): add live log streaming to UI and CLI` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/live-log-ui-cli` -> `main`
+- **PR Title:** `feat(dx): add live log streaming to UI and CLI`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(dx): add live log tailing in dashboard viewer and CLI logs -f` under `web/src/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 21. Implement Outbound NAT Traversal & Auto-Reconnect
-- **Issue Title:** `feat(infra): support NAT/CGNAT nodes via outbound agent reconnect backoff`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `homelab`, `gsoc-candidate`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Ensure homelab nodes behind CGNAT/firewalls (zero open inbound ports) stay reachable via outbound mTLS with jittered backoff.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 21` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): support NAT/CGNAT nodes via outbound agent reconnect backoff`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `homelab`, `gsoc-candidate`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Ensure homelab nodes behind CGNAT/firewalls (zero open inbound ports) stay reachable via outbound mTLS with jittered backoff. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Tested behind simulated NAT with inbound traffic blocked.
-  ```
-- **Paired PR:** Branch `feat/agent-nat-traversal` | Title `feat(infra): add outbound NAT traversal and reconnect backoff` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/agent-nat-traversal` -> `main`
+- **PR Title:** `feat(infra): add outbound NAT traversal and reconnect backoff`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): support NAT/CGNAT nodes via outbound agent reconnect backoff` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 22. Implement Homelab Node Discovery Helper
-- **Issue Title:** `feat(infra): add optional LAN mDNS discovery helper for local homelab nodes`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:low`, `homelab`, `good first issue`, `gsoc-candidate`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Optionally discover local Linux/AutoDeploy nodes on the same LAN during homelab onboarding.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 22` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): add optional LAN mDNS discovery helper for local homelab nodes`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:low`, `homelab`, `good first issue`, `gsoc-candidate`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `2 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Optionally discover local Linux/AutoDeploy nodes on the same LAN during homelab onboarding. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Strictly opt-in; zero broadcast traffic when disabled.
-  ```
-- **Paired PR:** Branch `feat/homelab-mdns-discovery` | Title `feat(infra): add optional LAN discovery helper` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/homelab-mdns-discovery` -> `main`
+- **PR Title:** `feat(infra): add optional LAN discovery helper`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): add optional LAN mDNS discovery helper for local homelab nodes` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 23. Implement Server Resource Allocation & Capacity Checks
-- **Issue Title:** `feat(deployer): track reserved CPU/RAM per server and check pre-deploy capacity`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:medium`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Track allocated CPU/RAM across apps on each node and warn/block when overcommitted.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 23` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(deployer): track reserved CPU/RAM per server and check pre-deploy capacity`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:medium`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/deployer/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Trigger["Git / API / CLI Trigger"] --> Target["internal/deployer/"]
+    Target --> Runner["Deployment Runner & Probes"]
+    Runner -->|"State & Audit"| Store["SQLite / PostgreSQL"]
+```
+
+- **Problem Statement:**
+  Track allocated CPU/RAM across apps on each node and warn/block when overcommitted. Without a dedicated, well-bounded implementation in `internal/deployer/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/deployer/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Unit tests cover overcommit warnings and explicit overrides.
-  ```
-- **Paired PR:** Branch `feat/server-capacity-checks` | Title `feat(deployer): add server capacity allocation checks` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/server-capacity-checks` -> `main`
+- **PR Title:** `feat(deployer): add server capacity allocation checks`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(deployer): track reserved CPU/RAM per server and check pre-deploy capacity` under `internal/deployer/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 24. Implement Multi-Server Coordinated Rolling Deployment
-- **Issue Title:** `feat(deployer): support rolling deployment across multiple target servers`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Deploy an environment mapped to multiple servers sequentially with per-node readiness verification.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 24` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(deployer): support rolling deployment across multiple target servers`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/deployer/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Trigger["Git / API / CLI Trigger"] --> Target["internal/deployer/"]
+    Target --> Runner["Deployment Runner & Probes"]
+    Runner -->|"State & Audit"| Store["SQLite / PostgreSQL"]
+```
+
+- **Problem Statement:**
+  Deploy an environment mapped to multiple servers sequentially with per-node readiness verification. Without a dedicated, well-bounded implementation in `internal/deployer/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/deployer/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Failure on node N halts rollout and preserves healthy releases on remaining nodes.
-  ```
-- **Paired PR:** Branch `feat/multi-server-rolling-deploy` | Title `feat(deployer): support multi-server rolling deployments` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/multi-server-rolling-deploy` -> `main`
+- **PR Title:** `feat(deployer): support multi-server rolling deployments`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(deployer): support rolling deployment across multiple target servers` under `internal/deployer/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 25. Implement Multi-Server Rollback Coordination
-- **Issue Title:** `feat(deployer): coordinate rollback across all servers in a multi-node deploy`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Roll back already-updated nodes if a later node fails readiness during a multi-server rollout.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 25` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(deployer): coordinate rollback across all servers in a multi-node deploy`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:deployer`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/deployer/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Trigger["Git / API / CLI Trigger"] --> Target["internal/deployer/"]
+    Target --> Runner["Deployment Runner & Probes"]
+    Runner -->|"State & Audit"| Store["SQLite / PostgreSQL"]
+```
+
+- **Problem Statement:**
+  Roll back already-updated nodes if a later node fails readiness during a multi-server rollout. Without a dedicated, well-bounded implementation in `internal/deployer/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/deployer/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Leaves cluster in a consistent release version.
-  ```
-- **Paired PR:** Branch `feat/multi-server-rollback` | Title `feat(deployer): add multi-server coordinated rollback` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/multi-server-rollback` -> `main`
+- **PR Title:** `feat(deployer): add multi-server coordinated rollback`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(deployer): coordinate rollback across all servers in a multi-node deploy` under `internal/deployer/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 26. Implement CLI Server Management Commands
-- **Issue Title:** `feat(dx): add CLI servers list, probe, and maintenance commands`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:medium`, `help wanted`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Manage servers, inspect capability probes, and toggle maintenance mode from `autodeploy servers`.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 26` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(dx): add CLI servers list, probe, and maintenance commands`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:dx`, `priority:medium`, `help wanted`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `cmd/autodeploy-cli/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Client["Dashboard / CLI / MCP"] --> Target["cmd/autodeploy-cli/"]
+    Target --> API["/api/v1 Control Plane"]
+    API -->|"Typed Response"| Client
+```
+
+- **Problem Statement:**
+  Manage servers, inspect capability probes, and toggle maintenance mode from `autodeploy servers`. Without a dedicated, well-bounded implementation in `cmd/autodeploy-cli/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `cmd/autodeploy-cli/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Supports `--json` output.
-  ```
-- **Paired PR:** Branch `feat/cli-servers-cmds` | Title `feat(dx): add CLI server management commands` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/cli-servers-cmds` -> `main`
+- **PR Title:** `feat(dx): add CLI server management commands`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(dx): add CLI servers list, probe, and maintenance commands` under `cmd/autodeploy-cli/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 27. Define Infrastructure Provider SDK Interfaces
-- **Issue Title:** `feat(infra): implement CloudProvider SDK interfaces and conformance suite`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `gsoc-candidate`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Define standardized Go interfaces (`ProvisionServer`, `DestroyServer`, `ListRegions`, `GetStatus`) and conformance tests.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 27` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): implement CloudProvider SDK interfaces and conformance suite`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:high`, `gsoc-candidate`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Define standardized Go interfaces (`ProvisionServer`, `DestroyServer`, `ListRegions`, `GetStatus`) and conformance tests. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Decouples AutoDeploy core from any cloud vendor.
-  ```
-- **Paired PR:** Branch `feat/infra-provider-sdk` | Title `feat(infra): implement Infrastructure Provider SDK` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/infra-provider-sdk` -> `main`
+- **PR Title:** `feat(infra): implement Infrastructure Provider SDK`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): implement CloudProvider SDK interfaces and conformance suite` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 28. Implement Provider Credential Management API & UI
-- **Issue Title:** `feat(infra): add encrypted cloud provider credential store and UI`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:security`, `priority:medium`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Store cloud provider API keys in the encrypted secret vault and allow managing them in Settings.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 28` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): add encrypted cloud provider credential store and UI`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:security`, `priority:medium`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/security/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Actor["User / Agent / Token"] --> Target["internal/security/"]
+    Target --> Guard["RBAC / Vault / Redaction"]
+    Guard -->|"Authorized & Audited"| Audit["audit_events"]
+```
+
+- **Problem Statement:**
+  Store cloud provider API keys in the encrypted secret vault and allow managing them in Settings. Without a dedicated, well-bounded implementation in `internal/security/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/security/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Keys masked after save; audit-logged on create/delete.
-  ```
-- **Paired PR:** Branch `feat/provider-credentials-ui` | Title `feat(infra): add encrypted provider credentials store` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/provider-credentials-ui` -> `main`
+- **PR Title:** `feat(infra): add encrypted provider credentials store`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): add encrypted cloud provider credential store and UI` under `internal/security/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 29. Implement Reference VPS Provider Adapter (Hetzner / DigitalOcean)
-- **Issue Title:** `feat(infra): add first reference VPS provider adapter using Provider SDK`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `help wanted`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Implement a reference VPS provider adapter passing the Provider SDK conformance suite.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 29` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): add first reference VPS provider adapter using Provider SDK`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `help wanted`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Implement a reference VPS provider adapter passing the Provider SDK conformance suite. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Mocked HTTP integration tests pass in CI.
-  ```
-- **Paired PR:** Branch `feat/reference-vps-provider` | Title `feat(infra): add reference VPS provider adapter` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/reference-vps-provider` -> `main`
+- **PR Title:** `feat(infra): add reference VPS provider adapter`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): add first reference VPS provider adapter using Provider SDK` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 30. Implement Automated Server Provisioning & SSH Bootstrap
-- **Issue Title:** `feat(infra): auto-onboard newly provisioned VPS nodes via cloud-init`
-- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Provision a VPS via Provider SDK with cloud-init installing Docker/BuildKit and registering SSH/agent access.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 30` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `feat(infra): auto-onboard newly provisioned VPS nodes via cloud-init`
+- **Labels:** `type:feature`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Provision a VPS via Provider SDK with cloud-init installing Docker/BuildKit and registering SSH/agent access. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Tested with mocked provider and local VM/container.
-  ```
-- **Paired PR:** Branch `feat/cloud-init-auto-onboard` | Title `feat(infra): auto-onboard provisioned VPS via cloud-init` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `feat/cloud-init-auto-onboard` -> `main`
+- **PR Title:** `feat(infra): auto-onboard provisioned VPS via cloud-init`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `feat(infra): auto-onboard newly provisioned VPS nodes via cloud-init` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 31. Benchmark `autodeploy-agent` Memory & CPU on ARM64
-- **Issue Title:** `perf(infra): benchmark autodeploy-agent footprint on ARM64 and mini PC`
-- **Labels:** `type:chore`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `homelab`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Measure idle and streaming RAM/CPU of `autodeploy-agent` on constrained ARM64/x86 hardware.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 31` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `perf(infra): benchmark autodeploy-agent footprint on ARM64 and mini PC`
+- **Labels:** `type:chore`, `phase:4-multiserver`, `module:infra`, `priority:medium`, `homelab`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Measure idle and streaming RAM/CPU of `autodeploy-agent` on constrained ARM64/x86 hardware. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Results documented in `HOMELAB.md`.
-  ```
-- **Paired PR:** Branch `perf/agent-arm64-benchmark` | Title `perf(infra): benchmark autodeploy-agent footprint` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `perf/agent-arm64-benchmark` -> `main`
+- **PR Title:** `perf(infra): benchmark autodeploy-agent footprint`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `perf(infra): benchmark autodeploy-agent footprint on ARM64 and mini PC` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 32. Add Agent Security & Revocation Tests
-- **Issue Title:** `test(security): verify mTLS cert revocation and unauthorized agent rejection`
-- **Labels:** `type:security`, `phase:4-multiserver`, `module:security`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Test expired enrollment tokens, revoked client certs, and mismatched host identities.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 32` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `test(security): verify mTLS cert revocation and unauthorized agent rejection`
+- **Labels:** `type:security`, `phase:4-multiserver`, `module:security`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/security/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Actor["User / Agent / Token"] --> Target["internal/security/"]
+    Target --> Guard["RBAC / Vault / Redaction"]
+    Guard -->|"Authorized & Audited"| Audit["audit_events"]
+```
+
+- **Problem Statement:**
+  Test expired enrollment tokens, revoked client certs, and mismatched host identities. Without a dedicated, well-bounded implementation in `internal/security/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/security/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] All negative security tests pass in CI.
-  ```
-- **Paired PR:** Branch `test/agent-mtls-security` | Title `test(security): add agent mTLS revocation tests` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `test/agent-mtls-security` -> `main`
+- **PR Title:** `test(security): add agent mTLS revocation tests`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `test(security): verify mTLS cert revocation and unauthorized agent rejection` under `internal/security/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 33. Add Multi-Server & NAT Simulation E2E Tests
-- **Issue Title:** `test(deployer): add multi-server rolling deploy and agent reconnect E2E tests`
-- **Labels:** `type:chore`, `phase:4-multiserver`, `module:deployer`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Simulate a 2-node deployment with node 2 readiness failure and agent network drop/reconnect.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 33` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `test(deployer): add multi-server rolling deploy and agent reconnect E2E tests`
+- **Labels:** `type:chore`, `phase:4-multiserver`, `module:deployer`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/deployer/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Trigger["Git / API / CLI Trigger"] --> Target["internal/deployer/"]
+    Target --> Runner["Deployment Runner & Probes"]
+    Runner -->|"State & Audit"| Store["SQLite / PostgreSQL"]
+```
+
+- **Problem Statement:**
+  Simulate a 2-node deployment with node 2 readiness failure and agent network drop/reconnect. Without a dedicated, well-bounded implementation in `internal/deployer/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/deployer/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Runs reliably in CI.
-  ```
-- **Paired PR:** Branch `test/multi-server-e2e` | Title `test(deployer): add multi-server and agent reconnect E2E tests` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `test/multi-server-e2e` -> `main`
+- **PR Title:** `test(deployer): add multi-server and agent reconnect E2E tests`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `test(deployer): add multi-server rolling deploy and agent reconnect E2E tests` under `internal/deployer/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 34. Document Multi-Server & Agent Setup
-- **Issue Title:** `docs(ops): update SERVER_SETUP.md for multi-server and Go agent`
-- **Labels:** `type:docs`, `phase:4-multiserver`, `homelab`, `good first issue`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Document SSH vs agent trade-offs, enrollment steps, and firewall/NAT tips.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 34` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `docs(ops): update SERVER_SETUP.md for multi-server and Go agent`
+- **Labels:** `type:docs`, `phase:4-multiserver`, `homelab`, `good first issue`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `2 Story Points`
+- **Component:** `SERVER_SETUP.md`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Maintainer["Maintainer / Contributor"] --> Target["SERVER_SETUP.md"]
+    Target --> Review["CI Checks & DCO Review"]
+    Review -->|"Merged"| Main["main Branch"]
+```
+
+- **Problem Statement:**
+  Document SSH vs agent trade-offs, enrollment steps, and firewall/NAT tips. Without a dedicated, well-bounded implementation in `SERVER_SETUP.md`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `SERVER_SETUP.md` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Clear diagrams for outbound-only homelab nodes.
-  ```
-- **Paired PR:** Branch `docs/multi-server-agent-guide` | Title `docs(ops): document multi-server and Go agent setup` | `Closes #<issue>`
+  - [ ] Relative links, Mermaid diagrams, and Markdown lint pass in CI.
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `docs/multi-server-agent-guide` -> `main`
+- **PR Title:** `docs(ops): document multi-server and Go agent setup`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `docs(ops): update SERVER_SETUP.md for multi-server and Go agent` under `SERVER_SETUP.md` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 35. Document Provider SDK for Contributors
-- **Issue Title:** `docs(integrations): add CloudProvider SDK implementation guide`
-- **Labels:** `type:docs`, `phase:4-multiserver`, `module:infra`, `good first issue`, `gsoc-candidate`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Publish a contributor guide for writing new cloud/VPS provider adapters.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 35` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `docs(integrations): add CloudProvider SDK implementation guide`
+- **Labels:** `type:docs`, `phase:4-multiserver`, `module:infra`, `good first issue`, `gsoc-candidate`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `2 Story Points`
+- **Component:** `internal/infra/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Control["Control Plane"] --> Target["internal/infra/"]
+    Target --> Channel["SSH / mTLS Agent / Provider API"]
+    Channel -->|"Health & Routing"| Host["Target Infrastructure"]
+```
+
+- **Problem Statement:**
+  Publish a contributor guide for writing new cloud/VPS provider adapters. Without a dedicated, well-bounded implementation in `internal/infra/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/infra/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] Includes conformance test checklist.
-  ```
-- **Paired PR:** Branch `docs/provider-sdk-guide` | Title `docs(integrations): add CloudProvider SDK guide` | `Closes #<issue>`
+  - [ ] Relative links, Mermaid diagrams, and Markdown lint pass in CI.
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `docs/provider-sdk-guide` -> `main`
+- **PR Title:** `docs(integrations): add CloudProvider SDK guide`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `docs(integrations): add CloudProvider SDK implementation guide` under `internal/infra/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
 
 ### 36. Publish Phase 4 (`v0.5.0-beta`) Release Notes
-- **Issue Title:** `chore(release): prepare v0.5.0-beta changelog and milestone sign-off`
-- **Labels:** `type:chore`, `phase:4-multiserver`, `priority:high`, `dco-required`
-- **Issue Body:**
-  ```markdown
-  ## Summary
-  Update `CHANGELOG.md` and verify all Phase 4 multi-server exit criteria.
-  ## Acceptance Criteria
+
+**Roadmap Reference:** `Phase 4 - Item 36` (`docs/product/issues/phase-4.md`)
+
+#### Issue Specification
+- **Title:** `chore(release): prepare v0.5.0-beta changelog and milestone sign-off`
+- **Labels:** `type:chore`, `phase:4-multiserver`, `priority:high`, `dco-required`, `status:ready`
+- **Milestone:** `Phase 4: Multi-Server Infrastructure`
+- **Estimate:** `3 Story Points`
+- **Component:** `internal/core/`
+
+**Architecture Flow:**
+```mermaid
+flowchart LR
+    Maintainer["Maintainer / Contributor"] --> Target["internal/core/"]
+    Target --> Review["CI Checks & DCO Review"]
+    Review -->|"Merged"| Main["main Branch"]
+```
+
+- **Problem Statement:**
+  Update `CHANGELOG.md` and verify all Phase 4 multi-server exit criteria. Without a dedicated, well-bounded implementation in `internal/core/`, downstream modules risk tight coupling or inconsistent behavior.
+- **Technical Specification:**
+  - Implement scoped deliverable under `internal/core/` adhering to `docs/architecture/MODULES.md` boundaries.
+  - Enforce input validation, structured error handling, and secret-safe logging where applicable.
+  - Add automated verification (tests or CI lint/schema checks) matching `docs/development/TESTING.md`.
+- **Acceptance Criteria:**
   - [ ] All Phase 4 E2E and security tests pass.
-  ```
-- **Paired PR:** Branch `chore/release-v0-5-0-beta` | Title `chore(release): prepare v0.5.0-beta changelog` | `Closes #<issue>`
+  - [ ] Unit and integration tests pass with DCO sign-off (`git commit -s`).
+  - [ ] Documentation and `CHANGELOG.md` updated where applicable.
+
+#### Paired Pull Request
+- **Branch:** `chore/release-v0-5-0-beta` -> `main`
+- **PR Title:** `chore(release): prepare v0.5.0-beta changelog`
+- **Linked Issue:** `Closes #<issue>`
+- **PR Description:**
+  - **Summary:** Implements `chore(release): prepare v0.5.0-beta changelog and milestone sign-off` under `internal/core/` to satisfy Phase 4 milestone requirements.
+  - **Verification:** Tests/lint pass locally and in CI; commits signed off with DCO (`git commit -s`).
