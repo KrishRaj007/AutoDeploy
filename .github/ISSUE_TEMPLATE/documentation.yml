@@ -1,0 +1,21 @@
+name: Documentation Improvement
+description: Propose or update architecture docs, guides, ADRs, or onboarding materials
+title: "docs(<scope>): <short description>"
+labels: ["type:docs", "dco-required"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Documentation Scope
+      description: Which doc(s) should be created or updated, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      value: |
+        - [ ] Clear, concise language (no em dashes or mid dots)
+        - [ ] Relative links and Mermaid diagrams verified
+    validations:
+      required: true

@@ -1,0 +1,52 @@
+name: Feature Proposal
+description: Propose a new capability, module enhancement, or PDD-aligned task
+title: "feat(<scope>): <short description>"
+labels: ["type:feature", "dco-required"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep each issue scoped to **1 atomic deliverable = 1 PR**. Check `docs/product/NON_GOALS.md` and `docs/product/PDD.md` before proposing.
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Target Phase
+      options:
+        - "Phase 0: Project Foundation & Architecture"
+        - "Phase 1: Core Deployment Engine"
+        - "Phase 2: Dashboard, Domains & Community"
+        - "Phase 3: Developer Tooling & CI/CD"
+        - "Phase 4: Multi-Server Infrastructure"
+        - "Phase 5: Database, Storage & Backups"
+        - "Phase 6: Automation & Orchestration"
+        - "Phase 7: Observability, Ecosystem & Maturity"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary & Context
+      description: What problem does this solve, and how does it fit AutoDeploy's architecture?
+    validations:
+      required: true
+  - type: textarea
+    id: flow
+    attributes:
+      label: Architecture / Data Flow (Optional Mermaid Graph)
+      description: Add a Mermaid diagram if this touches multiple modules or state transitions.
+      placeholder: |
+        ```mermaid
+        flowchart LR
+            A --> B
+        ```
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Measurable checklist that defines when the paired PR is ready to merge.
+      value: |
+        - [ ] Implementation respects module boundaries
+        - [ ] Unit / integration tests added and passing
+        - [ ] Documentation updated
+    validations:
+      required: true
