@@ -14,15 +14,15 @@
 
 | Phase | Milestone | Issue + PR Pairs | File |
 | :--- | :--- | :---: | :--- |
-| **Phase 0** | Project Foundation & Architecture | 25 | [phase-0.md](issues/phase-0.md) |
-| **Phase 1** | Core Deployment Engine | 30 | [phase-1.md](issues/phase-1.md) |
-| **Phase 2** | Dashboard, Domains & Community | 28 | [phase-2.md](issues/phase-2.md) |
-| **Phase 3** | Developer Tooling & CI/CD | 22 | [phase-3.md](issues/phase-3.md) |
-| **Phase 4** | Multi-Server Infrastructure | 16 | [phase-4.md](issues/phase-4.md) |
-| **Phase 5** | Database, Storage & Backups | 18 | [phase-5.md](issues/phase-5.md) |
-| **Phase 6** | Automation & Orchestration | 14 | [phase-6.md](issues/phase-6.md) |
-| **Phase 7** | Observability, Ecosystem & Maturity | 18 | [phase-7.md](issues/phase-7.md) |
-| **Total** | **All 8 Phases** | **171** | **All files under `docs/product/issues/`** |
+| **Phase 0** | Project Foundation & Architecture | 38 | [phase-0.md](issues/phase-0.md) |
+| **Phase 1** | Core Deployment Engine | 42 | [phase-1.md](issues/phase-1.md) |
+| **Phase 2** | Dashboard, Domains & Community | 54 | [phase-2.md](issues/phase-2.md) |
+| **Phase 3** | Developer Tooling & CI/CD | 46 | [phase-3.md](issues/phase-3.md) |
+| **Phase 4** | Multi-Server Infrastructure | 36 | [phase-4.md](issues/phase-4.md) |
+| **Phase 5** | Database, Storage & Backups | 48 | [phase-5.md](issues/phase-5.md) |
+| **Phase 6** | Automation & Orchestration | 36 | [phase-6.md](issues/phase-6.md) |
+| **Phase 7** | Observability, Ecosystem & Maturity | 50 | [phase-7.md](issues/phase-7.md) |
+| **Total** | **All 8 Phases** | **350** | **All files under `docs/product/issues/`** |
 
 ---
 
